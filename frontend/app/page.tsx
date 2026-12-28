@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Database, Activity, TrendingUp, AlertCircle } from 'lucide-react'
+import { Checks } from '@/components/checks'
 import { ThemeToggle } from '@/components/theme-toggle'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'
@@ -53,7 +54,7 @@ export default function Home() {
         fetchMetrics()
       } else {
         const error = await res.json()
-        alert(`Connection failed: ${error.detail}`)
+        alert(`Connection failed: ${error.message}`)
       }
     } catch (error) {
       alert(`Connection failed: ${error}`)
@@ -200,6 +201,8 @@ export default function Home() {
             </div>
           </div>
         )}
+
+        {connected && <Checks apiUrl={API_URL} />}
 
         {/* Top Queries */}
         {connected && metrics.length > 0 && (

@@ -138,6 +138,18 @@ MySQLens is a production-ready MySQL database performance optimization tool that
 
 **Want to get started fast?** 👉 See the **[Quick Start Guide](./docs/quick-start.md)** for a complete 5-minute setup!
 
+### Run the published images
+
+No clone and no build, on Intel and ARM:
+
+```bash
+mkdir mysqlens && cd mysqlens
+curl -O https://raw.githubusercontent.com/a-kash-singh/mysqlens/main/docker-compose.yml
+docker compose up -d
+```
+
+Then open http://localhost:3000. To update later: `docker compose pull && docker compose up -d`.
+
 ### TL;DR - Get Running in 5 Minutes (Local & Private)
 
 **⚡ Automated Setup (Recommended):**
@@ -270,6 +282,8 @@ Open your browser and navigate to:
 - **API Docs**: http://localhost:8080/docs
 - **API Health**: http://localhost:8080/api/health
 
+The dashboard and the API accept connections only from this computer, and only the dashboard may call the API from a browser. The API has no login: see the [Deployment Guide](./docs/deployment.md) before you open it to others.
+
 ### 5. Connect to Your MySQL Database
 
 1. Click "Connect to Database" on the dashboard
@@ -277,7 +291,7 @@ Open your browser and navigate to:
    - **Host**: Your MySQL host (e.g., `localhost`, `mysql.example.com`, RDS endpoint)
    - **Port**: 3306 (default)
    - **Username**: Your MySQL user
-   - **Password**: Your password (kept in memory; a connection you save goes to `db-config.json` in plain text)
+   - **Password**: Your password (kept in memory; if you save the connection, it is encrypted in `data/db-config.json`)
    - **Database**: Database name to analyze
 
 **Note**: For remote MySQL connections from Docker, use the actual hostname or IP (not `localhost`). For host machine MySQL, use `host.docker.internal` on macOS/Windows.
@@ -459,14 +473,16 @@ curl http://localhost:11434/api/generate -d '{
 
 ## 📊 Screenshots
 
-### Dashboard
-![Dashboard showing real-time metrics, QPS, buffer pool, and connections](https://via.placeholder.com/800x400?text=MySQLens+Dashboard)
+From a demo shop database on MySQL 8.4.
 
-### Query Analysis
-![Top slow queries with execution times and AI recommendations](https://via.placeholder.com/800x400?text=Query+Analysis)
+### Dashboard and health
+![Dashboard with queries per second, buffer pool, connections, and a health score of 74 with one problem](docs/images/dashboard.png)
 
-### Index Recommendations
-![Unused, redundant, and missing index analysis](https://via.placeholder.com/800x400?text=Index+Recommendations)
+### Index advice
+![Redundant and unused indexes with the statement to drop them, and queries that run without an index](docs/images/indexes.png)
+
+### Top queries
+![Slowest queries with executions, average and total time](docs/images/queries.png)
 
 ---
 
@@ -482,7 +498,7 @@ cd backend
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8080
+uvicorn main:app --reload --port 8080
 ```
 
 2. **Frontend Development:**

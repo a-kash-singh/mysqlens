@@ -157,6 +157,7 @@ class IndexAdvisorService:
         for key, columns in foreign_keys.items():
             needed[key[0]].append({column.lower() for column in columns})
 
+        since = "less than a day ago" if uptime_days < 1 else f"{uptime_days:.0f} days ago"
         recommendations = []
         for table, indexes in tables.items():
             # An unused index takes over the reads of a used one that we call redundant, so it has to stay.
@@ -172,7 +173,7 @@ class IndexAdvisorService:
                 if size_mb is not None and size_mb < min_size_mb:
                     continue
                 size = "" if size_mb is None else f" to save {size_mb:.2f} MB"
-                recommendation = f"No reads of index {name} on table {table} since the server started {uptime_days:.1f} days ago."
+                recommendation = f"No reads of index {name} on table {table} since the server started {since}."
                 if uptime_days < MIN_UPTIME_DAYS:
                     recommendation += f" That is too short to be sure: check again after {MIN_UPTIME_DAYS} days."
                 else:

@@ -10,13 +10,18 @@ MySQLens supports saving database connection configurations so you don't have to
 
 ## 📁 Configuration File
 
-The database connections are stored in `db-config.json` at the project root.
+The database connections are stored in `data/db-config.json`, next to `docker-compose.yml`.
 
 ### ⚠️ Security Note
 
-- **`db-config.json`** is automatically added to `.gitignore` to prevent committing credentials
-- This file contains passwords in plaintext on disk (use appropriate file permissions)
-- For production, consider using environment variables or secret management tools
+- Passwords are encrypted in the file. You can write a plain password by hand: MySQLens encrypts it the first time it reads the file.
+- The key is in `data/.encryption_key`. Anyone who has both files can read the passwords, so keep the `data` folder private and do not back up both to the same place.
+- If the key is lost, save the connections again.
+- The `data` folder is in `.gitignore`.
+
+### Moving from an older version
+
+The file used to be `db-config.json` in the project root. Move it: `mkdir -p data && mv db-config.json data/`.
 
 ## 🚀 Quick Start
 
@@ -24,10 +29,10 @@ The database connections are stored in `db-config.json` at the project root.
 
 1. Copy the example file:
 ```bash
-cp db-config.example.json db-config.json
+mkdir -p data && cp db-config.example.json data/db-config.json
 ```
 
-2. Edit `db-config.json` with your database credentials:
+2. Edit `data/db-config.json` with your database credentials:
 ```json
 {
   "connections": [
@@ -40,8 +45,7 @@ cp db-config.example.json db-config.json
       "database": "mysql",
       "is_default": true
     }
-  ],
-  "auto_connect": false
+  ]
 }
 ```
 
@@ -50,22 +54,11 @@ cp db-config.example.json db-config.json
 docker compose up -d
 ```
 
-The `db-config.json` file is automatically mounted into the backend container.
+The `data` folder is mounted into the backend container.
 
-### Option 2: UI Configuration (Recommended)
+### Option 2: API
 
-1. Start the application:
-```bash
-docker compose up -d
-```
-
-2. Open http://localhost:3000
-
-3. Enter your database credentials in the connection form
-
-4. Click "Save Connection" (button will be added in UI)
-
-5. The connection will be saved to `db-config.json` automatically
+Use `POST /api/connection/save`, see below.
 
 ## 📊 Configuration Format
 
@@ -77,12 +70,11 @@ docker compose up -d
       "host": "mysql-host.example.com",  // MySQL host (IP or hostname)
       "port": 3306,                      // MySQL port (default: 3306)
       "user": "mysql_user",              // MySQL username
-      "password": "secret_password",      // MySQL password (stored plaintext)
+      "password": "secret_password",      // MySQL password (encrypted on first read)
       "database": "database_name",       // Default database to connect to
       "is_default": true                 // If true, this connection loads by default
     }
-  ],
-  "auto_connect": false                  // If true, auto-connects on startup
+  ]
 }
 ```
 
@@ -120,8 +112,7 @@ You can save multiple connections:
       "database": "dev_db",
       "is_default": false
     }
-  ],
-  "auto_connect": true
+  ]
 }
 ```
 
@@ -171,88 +162,9 @@ Connects to MySQL using a saved connection.
 
 ## 🔒 Security Best Practices
 
-### File Permissions
+MySQLens creates `db-config.json` and `.encryption_key` so that only their owner can read them. If you write the file by hand, run `chmod 600 data/db-config.json`.
 
-Set restrictive permissions on `db-config.json`:
-
-```bash
-# Linux/Mac
-chmod 600 db-config.json
-
-# This ensures only the file owner can read/write
-```
-
-### Environment Variables (Recommended for Production)
-
-Instead of storing passwords in `db-config.json`, use environment variables:
-
-1. Create connections without passwords in `db-config.json`:
-```json
-{
-  "connections": [
-    {
-      "name": "Production",
-      "host": "${MYSQL_HOST}",
-      "port": 3306,
-      "user": "${MYSQL_USER}",
-      "password": "${MYSQL_PASSWORD}",
-      "database": "${MYSQL_DATABASE}",
-      "is_default": true
-    }
-  ]
-}
-```
-
-2. Set environment variables in `.env`:
-```bash
-MYSQL_HOST=prod-mysql.example.com
-MYSQL_USER=prod_user
-MYSQL_PASSWORD=secret_password
-MYSQL_DATABASE=prod_db
-```
-
-### Docker Secrets (Production)
-
-For production deployments, use Docker secrets:
-
-```yaml
-services:
-  mysqlens-api:
-    secrets:
-      - mysql_password
-    environment:
-      - MYSQL_PASSWORD_FILE=/run/secrets/mysql_password
-
-secrets:
-  mysql_password:
-    external: true
-```
-
-## 🔄 Auto-Connect on Startup
-
-To automatically connect to the default database when the container starts:
-
-1. Set `"auto_connect": true` in `db-config.json`
-2. Set `"is_default": true` on your preferred connection
-3. Restart the containers:
-```bash
-docker compose restart
-```
-
-The application will automatically connect to the default database on startup.
-
-## 🐳 Docker Configuration
-
-The `docker compose.yml` automatically mounts `db-config.json`:
-
-```yaml
-volumes:
-  - ./backend:/app
-  - api_cache:/app/cache
-  - ./db-config.json:/app/db-config.json  # ← Config file mounted here
-```
-
-Changes to `db-config.json` are immediately available to the container (no rebuild needed).
+Use a MySQL user that can only read: MySQLens never needs to change your data.
 
 ## 📝 Example Configurations
 
@@ -269,8 +181,7 @@ Changes to `db-config.json` are immediately available to the container (no rebui
       "database": "production",
       "is_default": true
     }
-  ],
-  "auto_connect": false
+  ]
 }
 ```
 
@@ -287,8 +198,7 @@ Changes to `db-config.json` are immediately available to the container (no rebui
       "database": "test",
       "is_default": true
     }
-  ],
-  "auto_connect": true
+  ]
 }
 ```
 
@@ -305,8 +215,7 @@ Changes to `db-config.json` are immediately available to the container (no rebui
       "database": "mysql",
       "is_default": true
     }
-  ],
-  "auto_connect": false
+  ]
 }
 ```
 
@@ -316,12 +225,12 @@ Changes to `db-config.json` are immediately available to the container (no rebui
 
 1. Check file permissions:
 ```bash
-ls -la db-config.json
+ls -la data/db-config.json
 ```
 
 2. Check JSON syntax:
 ```bash
-cat db-config.json | jq .
+cat data/db-config.json | jq .
 ```
 
 3. Check Docker logs:
@@ -331,14 +240,14 @@ docker compose logs -f mysqlens-api
 
 ### File Not Found Error
 
-Make sure `db-config.json` exists in the project root:
+Make sure `data/db-config.json` exists:
 ```bash
-ls -la db-config.json
+ls -la data/db-config.json
 ```
 
 If missing, create from example:
 ```bash
-cp db-config.example.json db-config.json
+mkdir -p data && cp db-config.example.json data/db-config.json
 ```
 
 ### Passwords Not Working
@@ -352,9 +261,7 @@ cp db-config.example.json db-config.json
 
 1. **Start simple**: Save one connection and test it
 2. **Add multiple environments**: Production, staging, development
-3. **Enable auto-connect**: For frequently used connections
-4. **Secure the file**: Set proper file permissions
-5. **Regular backups**: Keep backup of `db-config.json` (without committing to git)
+3. **Keep the `data` folder private**: It holds the passwords and their key
 
 ---
 

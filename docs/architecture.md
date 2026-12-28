@@ -342,9 +342,9 @@ Environment (.env) → Docker Compose → Backend Container → LLM Provider
 ```
 
 ### Connection Security
-- Credentials kept in memory; saved connections are in `db-config.json` in plain text, so protect that file
+- Credentials kept in memory; the passwords of saved connections are encrypted in `data/db-config.json` with the key in `data/.encryption_key`
 - HTTPS support for production
-- CORS configured for localhost only
+- Requests from other sites and for unknown host names are refused (`ALLOWED_ORIGINS`, `ALLOWED_HOSTS`)
 - No credential logging
 
 ## Scalability

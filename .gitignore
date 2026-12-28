@@ -89,6 +89,7 @@ temp/
 *.cert
 *.crt
 .encryption_key
+/data/
 
 # Screenshots (if you don't want to commit them)
 # screenshots/

@@ -11,6 +11,7 @@ from datetime import datetime
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from config import settings
 from connection_manager import connection_manager
@@ -64,11 +65,28 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Add CORS middleware
+allowed_origins = [origin.strip() for origin in settings.allowed_origins.split(",") if origin.strip()]
+
+
+@app.middleware("http")
+async def reject_other_sites(request, call_next):
+    """
+    Refuse requests that a page of another site makes in the user's browser.
+
+    CORS alone only hides the answer from that page: a simple POST would still run.
+    """
+    origin = request.headers.get("origin")
+    if origin and origin not in allowed_origins and origin.split("://")[-1] != request.headers.get("host"):
+        return JSONResponse(status_code=403, content={"success": False, "message": "This site may not use the API. See ALLOWED_ORIGINS."})
+    return await call_next(request)
+
+
+# A site can point its own name at 127.0.0.1 to look like the same origin, so check the host name too.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=[host.strip() for host in settings.allowed_hosts.split(",") if host.strip()])
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, specify actual origins
-    allow_credentials=True,
+    allow_origins=allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )

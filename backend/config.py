@@ -3,7 +3,7 @@ Configuration module for MySQLens backend.
 Handles environment variables and application settings.
 """
 
-import os
+from pathlib import Path
 from typing import Optional
 
 from pydantic_settings import BaseSettings
@@ -18,9 +18,16 @@ class Settings(BaseSettings):
     openai_model: str = Field(default="gpt-4o", env="OPENAI_MODEL")
     
     # Backend Configuration
-    backend_host: str = Field(default="0.0.0.0", env="BACKEND_HOST")
+    backend_host: str = Field(default="127.0.0.1", env="BACKEND_HOST")
     backend_port: int = Field(default=8080, env="BACKEND_PORT")
     backend_reload: bool = Field(default=True, env="BACKEND_RELOAD")
+    
+    # The API has no login. Only these sites and host names may use it (comma-separated).
+    allowed_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    allowed_hosts: str = "localhost,127.0.0.1,mysqlens-api"
+    
+    # Saved connections, their encryption key and the local database are kept here
+    data_dir: str = str(Path(__file__).parent)
     
     # Environment Configuration
     environment: str = Field(default="development", env="ENVIRONMENT")

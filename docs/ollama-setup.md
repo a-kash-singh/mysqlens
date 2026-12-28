@@ -133,7 +133,7 @@ You should see: `Creating Ollama provider for local LLM`
 # Backend
 cd backend
 source venv/bin/activate
-uvicorn main:app --reload --host 0.0.0.0 --port 8080
+uvicorn main:app --reload --port 8080
 
 # Frontend (new terminal)
 cd frontend

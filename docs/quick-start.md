@@ -157,7 +157,7 @@ Open your browser:
 
 ### Option B: Save Connection in Config File
 
-Create `db-config.json` in project root:
+Create `data/db-config.json` next to `docker-compose.yml`:
 
 ```json
 {
@@ -171,20 +171,16 @@ Create `db-config.json` in project root:
       "database": "your_database",
       "is_default": true
     }
-  ],
-  "auto_connect": true
+  ]
 }
 ```
 
-Then restart:
+Then connect:
 ```bash
-docker compose restart backend
+curl -X POST http://localhost:8080/api/connection/connect-saved/Production
 ```
 
-**Security:** Set proper permissions:
-```bash
-chmod 600 db-config.json
-```
+**Security:** MySQLens encrypts the password in this file the first time it reads it.
 
 ---
 
@@ -339,7 +335,7 @@ See [Ollama Setup]({{ '/docs/ollama-setup/' | relative_url }}) for detailed comp
 
 ### Multiple Database Connections
 
-Edit `db-config.json` to manage multiple databases:
+Edit `data/db-config.json` to manage multiple databases:
 
 ```json
 {
@@ -397,8 +393,7 @@ docker compose exec backend python test_ollama.py
 
 1. **Use Ollama for privacy** - Keep sensitive data local
 2. **Start with llama3.2:latest** - Good balance of speed and quality
-3. **Enable auto_connect** - Saves time on restarts
-4. **Set up saved connections** - Manage multiple databases easily
+3. **Set up saved connections** - Manage multiple databases easily
 5. **Run health scans regularly** - Catch issues early
 6. **Check index recommendations** - Easy performance wins
 

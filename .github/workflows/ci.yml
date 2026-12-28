@@ -220,3 +220,13 @@ jobs:
         if: always()
         with:
           sarif_file: 'trivy-results.sarif'
+
+  publish:
+    name: Publish Images
+    needs: [backend-test, frontend-build, docker-build]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/release.yml
+    secrets: inherit

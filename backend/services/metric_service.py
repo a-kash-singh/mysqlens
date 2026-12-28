@@ -60,6 +60,8 @@ class MetricService:
                             "AND DIGEST_TEXT NOT LIKE 'SHOW%'",
                             "AND DIGEST_TEXT NOT LIKE 'SET %'",
                             "AND DIGEST_TEXT NOT LIKE 'SELECT @@%'",
+                            # Statistics queries, most of them from this tool
+                            "AND DIGEST_TEXT NOT REGEXP 'performance_schema|information_schema|innodb_index_stats'",
                             "AND SCHEMA_NAME NOT IN ('performance_schema', 'information_schema', 'mysql', 'sys')"
                         ])
                     

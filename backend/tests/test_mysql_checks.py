@@ -71,7 +71,7 @@ def run_sql(script, **options):
 @pytest.fixture(scope="module")
 def client():
     run_sql(SCHEMA)
-    with TestClient(app) as client:
+    with TestClient(app, base_url="http://localhost:8080") as client:
         assert client.post("/api/connection/connect", json={**SERVER, "database": DB}).status_code == 200
         yield client
     run_sql(f"DROP DATABASE {DB}")
@@ -128,6 +128,13 @@ def test_missing_indexes(client):
     """The slow scan is found; statistics queries and the tool's own queries are not."""
     queries = [r["query"] for r in get(client, "/api/analysis/indexes/missing")["recommendations"]]
     assert len(queries) == 1 and "`bio` LIKE" in queries[0], queries
+
+
+def test_top_queries_leave_out_statistics_queries(client):
+    get(client, "/api/health/scan")
+    queries = [m["digest_text"] for m in get(client, "/api/metrics/queries")["metrics"]]
+    assert any("`bio` LIKE" in query for query in queries)
+    assert not any("_schema" in query for query in queries), queries
 
 
 def test_index_stats(client):

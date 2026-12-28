@@ -72,7 +72,7 @@ pip install -r requirements.txt
 
 # Set environment variables
 export GEMINI_API_KEY=your_key_here
-export BACKEND_HOST=0.0.0.0
+export BACKEND_HOST=127.0.0.1
 export BACKEND_PORT=8080
 
 # Run the application
@@ -141,8 +141,10 @@ GEMINI_API_KEY=your_production_key
 LLM_PROVIDER=gemini
 
 # Backend Configuration
-BACKEND_HOST=0.0.0.0
+BACKEND_HOST=127.0.0.1
 BACKEND_PORT=8080
+ALLOWED_ORIGINS=https://mysqlens.yourdomain.com
+ALLOWED_HOSTS=localhost,mysqlens.yourdomain.com,api.mysqlens.yourdomain.com
 ENVIRONMENT=production
 DEBUG=false
 LOG_LEVEL=INFO
@@ -157,6 +159,8 @@ chmod 600 .env
 ```
 
 ### 3. Nginx Reverse Proxy
+
+**MySQLens has no login.** Anyone who can open it can use its database connection. Before you put it on a network, add a login in the proxy, for example with `auth_basic`, or allow only your VPN.
 
 ```nginx
 # /etc/nginx/sites-available/mysqlens

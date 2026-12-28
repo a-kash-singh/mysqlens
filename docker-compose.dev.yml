@@ -21,6 +21,7 @@ services:
 
       # Backend Configuration
       - BACKEND_HOST=0.0.0.0
+      - DATA_DIR=/data
       - BACKEND_PORT=8080
       - BACKEND_RELOAD=true
 
@@ -38,10 +39,10 @@ services:
       - TOP_QUERIES_LIMIT=50
       - ANALYSIS_INTERVAL=60
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     volumes:
       - ./backend:/app
-      - api_cache:/app/cache
+      - ./data:/data
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:
@@ -58,7 +59,7 @@ services:
       - BACKEND_URL=http://mysqlens-api:8080
       - NODE_ENV=development
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     volumes:
       - ./frontend:/app
       - /app/node_modules
@@ -68,10 +69,6 @@ services:
     networks:
       - mysqlens-network
     command: sh -c "npm install && npm run dev"
-
-volumes:
-  api_cache:
-    driver: local
 
 networks:
   mysqlens-network:

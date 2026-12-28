@@ -16,6 +16,10 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY . .
 
+# Saved connections and their key: mount a volume here to keep them
+ENV DATA_DIR=/data
+RUN mkdir /data
+
 # Expose port
 EXPOSE 8080
 

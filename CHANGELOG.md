@@ -14,9 +14,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Missing index advice covers only the current database, and only queries that read many rows.
 - Failing tests and a backend image that does not start now fail CI.
 
+- The list of top queries no longer contains statistics queries, most of them from MySQLens itself.
+
+### Added
+- The dashboard shows the health score, health problems and index advice.
+- Docker images are published, so `docker compose up -d` needs no build. `latest` follows the main branch.
+
+### Changed
+- Saved connections moved from `db-config.json` to `data/db-config.json`. Move your file: `mkdir -p data && mv db-config.json data/`.
+- Docker Compose opens the ports only for this computer.
+
 ### Security
+- Only the dashboard can use the API from a browser. Before, any site that was open in the browser could call it. Set `ALLOWED_ORIGINS` and `ALLOWED_HOSTS` if you use other addresses.
+- Saved passwords are encrypted. Before, they were stored in plain text, although the docs said otherwise. Existing files are encrypted when they are read.
 - Removed an encryption key from the repository. Nothing was encrypted with it.
-- The docs said that saved passwords are encrypted. They are stored in plain text in `db-config.json`; the docs now say so.
 
 ## [1.0.0] - 2025-12-19
 

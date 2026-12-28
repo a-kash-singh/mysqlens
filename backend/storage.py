@@ -9,9 +9,11 @@ from typing import Optional, Any
 import json
 from pathlib import Path
 
+from config import settings
+
 logger = logging.getLogger(__name__)
 
-DB_PATH = Path(__file__).parent / "mysqlens.db"
+DB_PATH = Path(settings.data_dir) / "mysqlens.db"
 
 
 async def init_db():

@@ -39,6 +39,10 @@ MySQLens is a **production-ready MySQL performance optimization tool** that comb
 - 🔍 **Detect unused and redundant indexes** wasting disk space
 - 📊 **Monitor database health** in real-time
 
+<img src="{{ '/docs/images/dashboard.png' | relative_url }}" alt="MySQLens dashboard with queries per second, buffer pool, connections, and a health score of 74 with one problem">
+
+<img src="{{ '/docs/images/indexes.png' | relative_url }}" alt="Redundant and unused indexes with the statement to drop them, and queries that run without an index">
+
 <a id="features"></a>
 
 ## ✨ Key Features
@@ -55,6 +59,18 @@ MySQLens is a **production-ready MySQL performance optimization tool** that comb
 <a id="quick-start"></a>
 
 ## 🚀 Quick Start
+
+Run the published images:
+
+```bash
+mkdir mysqlens && cd mysqlens
+curl -O https://raw.githubusercontent.com/a-kash-singh/mysqlens/main/docker-compose.yml
+docker compose up -d
+```
+
+Then open http://localhost:3000. To update later: `docker compose pull && docker compose up -d`.
+
+Or clone the repository, for example to change the code:
 
 ```bash
 # Clone the repository

@@ -145,17 +145,13 @@ async def save_connection(config: ConnectionConfig, name: str, set_as_default: b
             "is_default": set_as_default
         }
         
-        success = db_config_manager.save_connection(connection_data)
+        db_config_manager.save_connection(connection_data)
+        return APIResponse(
+            success=True,
+            message=f"Connection '{name}' saved successfully",
+            data=None
+        )
         
-        if success:
-            return APIResponse(
-                success=True,
-                message=f"Connection '{name}' saved successfully",
-                data=None
-            )
-        else:
-            raise HTTPException(status_code=500, detail="Failed to save connection")
-            
     except Exception as e:
         logger.error(f"Error saving connection: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -176,6 +172,8 @@ async def delete_saved_connection(name: str):
         else:
             raise HTTPException(status_code=404, detail=f"Connection '{name}' not found")
             
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error deleting connection: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -205,6 +203,8 @@ async def get_saved_connection(name: str):
         else:
             raise HTTPException(status_code=404, detail=f"Connection '{name}' not found")
             
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error getting connection: {e}")
         raise HTTPException(status_code=500, detail=str(e))
@@ -248,6 +248,8 @@ async def connect_saved(name: str):
             }
         )
         
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error connecting with saved connection: {e}")
         raise HTTPException(status_code=500, detail=str(e))
