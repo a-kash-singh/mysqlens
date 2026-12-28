@@ -342,7 +342,7 @@ Environment (.env) → Docker Compose → Backend Container → LLM Provider
 ```
 
 ### Connection Security
-- Credentials stored in SQLite (encrypted at rest)
+- Credentials kept in memory; saved connections are in `db-config.json` in plain text, so protect that file
 - HTTPS support for production
 - CORS configured for localhost only
 - No credential logging

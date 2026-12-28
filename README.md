@@ -277,7 +277,7 @@ Open your browser and navigate to:
    - **Host**: Your MySQL host (e.g., `localhost`, `mysql.example.com`, RDS endpoint)
    - **Port**: 3306 (default)
    - **Username**: Your MySQL user
-   - **Password**: Your password (encrypted at rest)
+   - **Password**: Your password (kept in memory; a connection you save goes to `db-config.json` in plain text)
    - **Database**: Database name to analyze
 
 **Note**: For remote MySQL connections from Docker, use the actual hostname or IP (not `localhost`). For host machine MySQL, use `host.docker.internal` on macOS/Windows.

@@ -136,7 +136,7 @@ class MetricService:
                     
         except Exception as e:
             logger.error(f"Error fetching metrics: {e}")
-            return {"metrics": [], "total_count": 0}
+            raise
     
     async def fetch_vitals(self) -> Dict[str, Any]:
         """

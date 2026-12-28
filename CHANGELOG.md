@@ -5,6 +5,19 @@ All notable changes to MySQLens will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Unused and redundant index checks always returned an empty list on MySQL 8. A check that fails now returns an error instead of "nothing found".
+- `/api/health/scan` returned a fixed score of 85. It now scans the database, and gives no score if a check fails.
+- Index advice no longer suggests dropping unique indexes, indexes that a foreign key needs, or the only index left for a query. It shows the size of the index itself, and says when the server has not been up long enough to be sure.
+- Missing index advice covers only the current database, and only queries that read many rows.
+- Failing tests and a backend image that does not start now fail CI.
+
+### Security
+- Removed an encryption key from the repository. Nothing was encrypted with it.
+- The docs said that saved passwords are encrypted. They are stored in plain text in `db-config.json`; the docs now say so.
+
 ## [1.0.0] - 2025-12-19
 
 ### 🎉 Initial Release

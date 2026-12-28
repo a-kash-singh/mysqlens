@@ -8,12 +8,16 @@ on:
 
 jobs:
   backend-test:
-    name: Backend Tests
+    name: Backend Tests (MySQL ${{ matrix.mysql }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mysql: ['8.0', '8.4']
     
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:${{ matrix.mysql }}
         env:
           MYSQL_ROOT_PASSWORD: testpassword
           MYSQL_DATABASE: mysqlens_test
@@ -60,7 +64,7 @@ jobs:
           OLLAMA_BASE_URL: http://localhost:11434
         run: |
           cd backend
-          python -m pytest tests/ -v --cov=. --cov-report=xml || true
+          python -m pytest tests/ -v --cov=. --cov-report=xml
 
       - name: Upload coverage
         uses: codecov/codecov-action@v5
@@ -171,9 +175,15 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: false
+          load: true
           tags: mysqlens-api:test
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Start backend image
+        run: |
+          docker run -d --name api -p 8080:8080 mysqlens-api:test
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:8080/health || (docker logs api; exit 1)
 
       - name: Build frontend image
         uses: docker/build-push-action@v6
@@ -188,6 +198,9 @@ jobs:
   security-scan:
     name: Security Scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     
     steps:
       - name: Checkout code

@@ -4,47 +4,25 @@ Handles connection pooling, health checks, and version detection.
 """
 
 import logging
-import aiomysql
+from contextlib import asynccontextmanager
 from typing import Optional, Dict, Any
-from cryptography.fernet import Fernet
-import json
-import os
+
+import aiomysql
 
 logger = logging.getLogger(__name__)
 
 
+class NotConnectedError(Exception):
+    """There is no connection to a target database."""
+
+
 class ConnectionManager:
-    """Manages MySQL database connections with encryption and pooling."""
+    """Manages MySQL database connections with pooling."""
     
     def __init__(self):
         self._pool: Optional[aiomysql.Pool] = None
         self._connection_config: Optional[Dict[str, Any]] = None
         self._mysql_version: Optional[str] = None
-        self._encryption_key = self._get_or_create_encryption_key()
-        self._cipher = Fernet(self._encryption_key)
-    
-    def _get_or_create_encryption_key(self) -> bytes:
-        """Get or create encryption key for storing credentials."""
-        key_file = ".encryption_key"
-        if os.path.exists(key_file):
-            with open(key_file, "rb") as f:
-                return f.read()
-        else:
-            key = Fernet.generate_key()
-            with open(key_file, "wb") as f:
-                f.write(key)
-            return key
-    
-    def encrypt_credentials(self, credentials: Dict[str, Any]) -> str:
-        """Encrypt database credentials."""
-        json_data = json.dumps(credentials)
-        encrypted = self._cipher.encrypt(json_data.encode())
-        return encrypted.decode()
-    
-    def decrypt_credentials(self, encrypted_data: str) -> Dict[str, Any]:
-        """Decrypt database credentials."""
-        decrypted = self._cipher.decrypt(encrypted_data.encode())
-        return json.loads(decrypted.decode())
     
     async def connect(
         self,
@@ -123,6 +101,15 @@ class ConnectionManager:
     async def get_pool(self) -> Optional[aiomysql.Pool]:
         """Get the current connection pool."""
         return self._pool
+    
+    @asynccontextmanager
+    async def cursor(self):
+        """Open a cursor that returns rows as dicts. Raises NotConnectedError without a connection."""
+        if not self._pool:
+            raise NotConnectedError("No database connection")
+        async with self._pool.acquire() as conn:
+            async with conn.cursor(aiomysql.DictCursor) as cursor:
+                yield cursor
     
     async def check_connection_health(self) -> bool:
         """Check if database connection is healthy."""

@@ -15,6 +15,9 @@ venv/
 *.sqlite
 *.sqlite3
 .git
+.encryption_key
+db-config.json
+tests
 .gitignore
 README.md
 *.md
