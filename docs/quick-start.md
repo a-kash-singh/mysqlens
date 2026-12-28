@@ -14,20 +14,24 @@ Get MySQLens up and running in **5 minutes** with local AI-powered MySQL optimiz
 
 - **Docker** and **Docker Compose** installed
 - **MySQL 8.0+** with `performance_schema` enabled
-- **8GB+ RAM** (16GB recommended for local LLM)
+- **8GB+ RAM** only if you run a local LLM (16GB recommended)
 
 ---
 
-## Step 1: Clone the Repository
+## Step 1: Get MySQLens
+
+You do not need to clone or build anything. This one file runs the published images from the GitHub Container Registry (GHCR), on Intel and ARM:
 
 ```bash
-git clone https://github.com/a-kash-singh/mysqlens.git
-cd mysqlens
+mkdir mysqlens && cd mysqlens
+curl -O https://raw.githubusercontent.com/a-kash-singh/mysqlens/main/docker-compose.yml
 ```
 
 ---
 
-## Step 2: Choose Your LLM Provider
+## Step 2: Choose Your LLM Provider (Optional)
+
+The dashboard, health scan and index advice work without an LLM. Only the AI analysis needs one, so you can skip this step.
 
 ### Option A: Local LLM with Ollama (Recommended - Private & Free)
 
@@ -68,7 +72,7 @@ ollama list
 
 **Configure MySQLens:**
 
-Create `.env` file in project root:
+Create a `.env` file next to `docker-compose.yml`:
 
 ```bash
 LLM_PROVIDER=ollama
@@ -102,7 +106,7 @@ DEEPSEEK_API_KEY=your_key_here
 ## Step 3: Start MySQLens
 
 ```bash
-# Start all services
+# Download the images from GHCR and start them
 docker compose up -d
 
 # Check if everything is running
@@ -112,17 +116,33 @@ docker compose ps
 docker compose logs -f
 ```
 
-> **Docker Compose Note:** This guide uses `docker compose` (V2, built into modern Docker). If you have an older installation, use `docker-compose` with a hyphen instead. Our setup script (`./setup.sh`) automatically detects and uses the correct version.
+> **Docker Compose Note:** This guide uses `docker compose` (V2, built into modern Docker). If you have an older installation, use `docker-compose` with a hyphen instead.
 
-**Expected output:**
+`docker compose ps` should list `mysqlens-api` and `mysqlens-ui` as running.
+
+**Update to the latest version:**
+```bash
+docker compose pull && docker compose up -d
 ```
-✓ mysqlens-frontend running
-✓ mysqlens-api running
+
+**Without Docker Compose:**
+```bash
+docker run -d --name mysqlens-api -p 127.0.0.1:8080:8080 -v "$PWD/data:/data" \
+  --add-host host.docker.internal:host-gateway -e LLM_PROVIDER=ollama \
+  ghcr.io/a-kash-singh/mysqlens-api:latest
+docker run -d --name mysqlens-ui -p 127.0.0.1:3000:3000 ghcr.io/a-kash-singh/mysqlens-ui:latest
+```
+
+**Build from source instead**, for example to change the code:
+```bash
+git clone https://github.com/a-kash-singh/mysqlens.git
+cd mysqlens
+docker compose up -d --build
 ```
 
 **Check logs for Ollama (if using):**
 ```bash
-docker compose logs backend | grep -i ollama
+docker compose logs mysqlens-api | grep -i ollama
 # Should see: "Creating Ollama provider for local LLM"
 ```
 
@@ -202,8 +222,7 @@ After connecting, you should see:
 ### 1. Test AI Analysis (if using Ollama)
 
 ```bash
-cd backend
-python3 test_ollama.py
+docker compose exec mysqlens-api python test_ollama.py
 ```
 
 Should see: `✅ All tests passed!`
@@ -286,12 +305,13 @@ SHOW GRANTS FOR 'your_user'@'%';
 
 ```bash
 # Check logs
-docker compose logs backend
-docker compose logs frontend
+docker compose logs mysqlens-api
+docker compose logs mysqlens-ui
 
-# Rebuild containers
+# Get fresh images and start again
 docker compose down
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 
 # Check Docker resources (8GB+ RAM needed)
 docker stats
@@ -365,8 +385,8 @@ curl -X POST http://localhost:8080/api/connection/connect-saved/Staging
 
 ```bash
 # View logs
-docker compose logs -f backend
-docker compose logs -f frontend
+docker compose logs -f mysqlens-api
+docker compose logs -f mysqlens-ui
 
 # Restart services
 docker compose restart
@@ -374,17 +394,17 @@ docker compose restart
 # Stop everything
 docker compose down
 
-# Start with build
-docker compose up -d --build
+# Update to the latest images
+docker compose pull && docker compose up -d
 
 # Check status
 docker compose ps
 
 # Access backend shell
-docker compose exec backend bash
+docker compose exec mysqlens-api bash
 
 # Test Ollama integration
-docker compose exec backend python test_ollama.py
+docker compose exec mysqlens-api python test_ollama.py
 ```
 
 ---
@@ -394,8 +414,8 @@ docker compose exec backend python test_ollama.py
 1. **Use Ollama for privacy** - Keep sensitive data local
 2. **Start with llama3.2:latest** - Good balance of speed and quality
 3. **Set up saved connections** - Manage multiple databases easily
-5. **Run health scans regularly** - Catch issues early
-6. **Check index recommendations** - Easy performance wins
+4. **Run health scans regularly** - Catch issues early
+5. **Check index recommendations** - Easy performance wins
 
 ---
 

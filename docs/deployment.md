@@ -24,12 +24,12 @@ This guide covers various deployment scenarios for MySQLens.
 ### Quick Start
 
 ```bash
-# Clone the repository
-git clone https://github.com/a-kash-singh/MySQLens.git
-cd MySQLens
+# Get the compose file, which runs the published images from GHCR
+mkdir mysqlens && cd mysqlens
+curl -O https://raw.githubusercontent.com/a-kash-singh/mysqlens/main/docker-compose.yml
 
 # Create environment file
-cp .env.example .env
+curl -o .env https://raw.githubusercontent.com/a-kash-singh/mysqlens/main/.env.example
 
 # Edit .env and add your API keys
 nano .env

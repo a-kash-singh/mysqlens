@@ -122,7 +122,7 @@ ollama serve
 docker compose up -d
 
 # Check logs
-docker compose logs -f backend
+docker compose logs -f mysqlens-api
 ```
 
 You should see: `Creating Ollama provider for local LLM`

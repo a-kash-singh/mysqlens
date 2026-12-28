@@ -181,9 +181,9 @@ curl -fsSL https://ollama.com/install.sh | sh  # Linux
 # 2. Pull a model
 ollama pull llama3.2:latest
 
-# 3. Clone and configure
-git clone https://github.com/a-kash-singh/mysqlens.git
-cd mysqlens
+# 3. Download the compose file and configure
+mkdir mysqlens && cd mysqlens
+curl -O https://raw.githubusercontent.com/a-kash-singh/mysqlens/main/docker-compose.yml
 echo "LLM_PROVIDER=ollama
 OLLAMA_BASE_URL=http://host.docker.internal:11434
 OLLAMA_MODEL=llama3.2:latest" > .env
@@ -207,11 +207,11 @@ open http://localhost:3000
 - MySQL 8.0+ (with `performance_schema` enabled)
 - (Optional) LLM API keys for AI features OR Ollama for local AI
 
-#### 1. Clone the Repository
+#### 1. Get the Compose File
 
 ```bash
-git clone https://github.com/a-kash-singh/mysqlens.git
-cd mysqlens
+mkdir mysqlens && cd mysqlens
+curl -O https://raw.githubusercontent.com/a-kash-singh/mysqlens/main/docker-compose.yml
 ```
 
 ### 2. Configure Environment

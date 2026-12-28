@@ -70,24 +70,7 @@ docker compose up -d
 
 Then open http://localhost:3000. To update later: `docker compose pull && docker compose up -d`.
 
-Or clone the repository, for example to change the code:
-
-```bash
-# Clone the repository
-git clone https://github.com/a-kash-singh/mysqlens.git
-cd mysqlens
-
-# Configure LLM (Ollama for privacy, or cloud APIs)
-echo "LLM_PROVIDER=ollama
-OLLAMA_BASE_URL=http://host.docker.internal:11434
-OLLAMA_MODEL=llama3.2:latest" > .env
-
-# Start MySQLens
-docker compose up -d
-
-# Open in browser
-open http://localhost:3000
-```
+The dashboard, health scan and index advice need no LLM. For AI analysis, put your settings in a `.env` file in the same folder.
 
 **📖 Need more details?** Check out the [complete Quick Start Guide]({{ '/docs/quick-start/' | relative_url }}).
 
